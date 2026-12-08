@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: '0 3 * * *'
   workflow_dispatch:
+    inputs:
+      tags:
+        description: "Maestro tag filter (empty = smoke), e.g. --include-tags=regression"
+        required: false
+        default: ""
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -81,6 +86,7 @@ jobs:
     timeout-minutes: 30
     env:
       EVENT_NAME: ${{ github.event_name }}
+      MAESTRO_TAGS: ${{ inputs.tags }}
     steps:
       - uses: actions/checkout@v4
 
