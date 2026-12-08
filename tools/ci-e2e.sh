@@ -12,6 +12,8 @@ mkdir -p "$OUT"
 adb install -r app-debug.apk || exit 1
 # 冷開機時 Launcher 有時會 ANR，個 dialog 會蓋住 accessibility tree
 adb shell settings put global hide_error_dialogs 1
+adb shell input keyevent 4 || true
+adb shell am force-stop com.android.launcher3 || true
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
