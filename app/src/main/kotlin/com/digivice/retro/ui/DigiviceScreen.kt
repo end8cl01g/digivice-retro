@@ -97,8 +97,14 @@ fun DigiviceScreen(
         Key.C to ImageBitmap.imageResource(R.drawable.deck_c_pressed),
     )
 
+    val rootModifier = if (exposeTestTags) {
+        Modifier.semantics { testTagsAsResourceId = true }
+    } else {
+        Modifier
+    }
+
     BoxWithConstraints(
-        modifier = Modifier.fillMaxSize().background(Color(0xFF111111)),
+        modifier = rootModifier.fillMaxSize().background(Color(0xFF111111)),
     ) {
         val wPx = constraints.maxWidth.toFloat()
         val hPx = constraints.maxHeight.toFloat()
@@ -106,13 +112,8 @@ fun DigiviceScreen(
         val ox = (wPx - DESIGN_W * s) / 2f
         val oy = (hPx - DESIGN_H * s) / 2f
         val density = LocalDensity.current
-        val rootModifier = if (exposeTestTags) {
-            Modifier.semantics { testTagsAsResourceId = true }
-        } else {
-            Modifier
-        }
 
-        Canvas(rootModifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize()) {
             drawImage(
                 image = shell,
                 dstOffset = IntOffset(ox.toInt(), oy.toInt()),
