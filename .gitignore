@@ -1,0 +1,21 @@
+# Build
+build/
+.gradle/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.iml
+
+# IDE
+.idea/
+*.hprof
+
+# OS
+.DS_Store
+
+# Maestro / CI scratch
+maestro-out/
+*.log

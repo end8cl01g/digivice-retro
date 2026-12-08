@@ -1,0 +1,50 @@
+appId: com.digivice.retro
+name: 05_train_game
+tags: [regression]
+---
+- launchApp:
+    clearState: true
+    arguments:
+      maestro_fake_now_ms: "1767225600000"
+      maestro_seed: "42"
+      maestro_animations: "off"
+- tapOn:
+    id: "key-A"
+- tapOn:
+    id: "key-A"
+- tapOn:
+    id: "key-A"
+- tapOn:
+    id: "key-B"
+- assertVisible:
+    text: "v1;mode=TRAIN_GAME;selected=2;.*gauge=0;.*"
+- tapOn:
+    id: "key-A"
+- tapOn:
+    id: "key-A"
+- tapOn:
+    id: "key-A"
+- tapOn:
+    id: "key-A"
+- tapOn:
+    id: "key-A"
+- tapOn:
+    id: "key-A"
+- tapOn:
+    id: "key-A"
+- tapOn:
+    id: "key-A"
+- tapOn:
+    id: "key-A"
+- tapOn:
+    id: "key-A"
+- assertVisible:
+    text: "v1;mode=TRAIN_GAME;.*gauge=10;.*"
+- tapOn:
+    id: "key-B"
+- assertVisible:
+    text: "v1;mode=TRAIN_GAME;.*strong=4;.*gauge=0;.*"
+- tapOn:
+    id: "key-C"
+- assertVisible:
+    text: "v1;mode=HOME_IDLE;.*"

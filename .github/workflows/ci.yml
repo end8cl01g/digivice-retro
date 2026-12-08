@@ -1,0 +1,147 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  checks: write
+  pull-requests: write
+
+env:
+  MAESTRO_VERSION: "2.13.0"
+  MAESTRO_DRIVER_STARTUP_TIMEOUT: "60000"
+
+jobs:
+  jvm:
+    name: unit + semantics + goldens
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Unit tests, semantic contract, golden verify
+        run: ./gradlew test verifyRoborazziDebug --stacktrace
+
+      - name: Build debug + release
+        run: ./gradlew assembleDebug assembleRelease
+
+      - name: Release hook guard
+        run: |
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          COUNT=$(unzip -p "$APK" 'classes*.dex' | grep -a -c 'maestro_' || true)
+          echo "maestro_ strings in release dex: $COUNT"
+          test "$COUNT" -eq 0
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jvm-report
+          path: |
+            app/build/reports/tests/
+            app/build/test-results/
+            app/build/reports/semantics-tree.txt
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: app/src/test/screenshots/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+
+  e2e:
+    name: maestro smoke (android)
+    needs: jvm
+    if: >
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      github.event_name == 'schedule' ||
+      github.event_name == 'workflow_dispatch' ||
+      contains(github.event.pull_request.labels.*.name, 'e2e')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-debug
+
+      - name: Enable KVM (documented udev rule + fail-fast)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          df -h /
+          test -w /dev/kvm || { echo "::error::/dev/kvm not writable (KVM unavailable)"; exit 1; }
+
+      - name: Install Maestro (pinned)
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          ~/.maestro/bin/maestro -v
+
+      - name: Boot emulator and run flows
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: default
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          emulator-boot-timeout: 600
+          script: |
+            set -x
+            adb install -r app-debug.apk
+            mkdir -p maestro-out
+            adb shell am start -W -n com.digivice.retro/.MainActivity || true
+            adb exec-out screencap -p > maestro-out/boot.png || true
+            ~/.maestro/bin/maestro hierarchy > maestro-out/hierarchy.txt 2>&1 || true
+            TAGS="--include-tags=smoke"
+            if [ "${{ github.event_name }}" = "schedule" ]; then TAGS="--include-tags=regression"; fi
+            set +e
+            ~/.maestro/bin/maestro test .maestro $TAGS \
+              --format junit --output maestro-out/report.xml \
+              --test-output-dir maestro-out/screens
+            STATUS=$?
+            adb logcat -d > maestro-out/logcat.txt || true
+            exit $STATUS
+
+      - name: Publish JUnit report
+        if: always()
+        continue-on-error: true
+        uses: dorny/test-reporter@v1
+        with:
+          name: Maestro E2E
+          path: maestro-out/report.xml
+          reporter: java-junit
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-artifacts
+          path: maestro-out/
+
+      - name: "Debug session (label: debug)"
+        if: failure() && contains(github.event.pull_request.labels.*.name, 'debug')
+        uses: mxschmitt/action-tmate@v3
+        timeout-minutes: 20

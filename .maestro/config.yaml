@@ -1,0 +1,4 @@
+# Maestro 全域設定。
+# 每條 flow 自行宣告 appId 與 tags；呢個檔只放共用約定。
+flows:
+  - "flows/*.yaml"

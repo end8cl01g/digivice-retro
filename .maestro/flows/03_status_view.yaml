@@ -1,0 +1,20 @@
+appId: com.digivice.retro
+name: 03_status_view
+tags: [smoke]
+---
+- launchApp:
+    clearState: true
+    arguments:
+      maestro_fake_now_ms: "1767225600000"
+      maestro_seed: "42"
+      maestro_animations: "off"
+- tapOn:
+    id: "key-A"
+- tapOn:
+    id: "key-B"
+- assertVisible:
+    text: "v1;mode=STATUS_VIEW;selected=0;age=2;wt=20;hunger=4;strong=4;.*"
+- tapOn:
+    id: "key-C"
+- assertVisible:
+    text: "v1;mode=HOME_IDLE;.*"

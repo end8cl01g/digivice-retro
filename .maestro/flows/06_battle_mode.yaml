@@ -1,0 +1,30 @@
+appId: com.digivice.retro
+name: 06_battle_mode
+tags: [regression]
+---
+- launchApp:
+    clearState: true
+    arguments:
+      maestro_fake_now_ms: "1767225600000"
+      maestro_seed: "42"
+      maestro_animations: "off"
+- tapOn:
+    id: "key-A"
+- tapOn:
+    id: "key-A"
+- tapOn:
+    id: "key-A"
+- tapOn:
+    id: "key-A"
+- tapOn:
+    id: "key-B"
+- assertVisible:
+    text: "v1;mode=BATTLE_MODE;selected=3;.*"
+- tapOn:
+    id: "key-B"
+- assertVisible:
+    text: "v1;mode=BATTLE_MODE;.*"
+- tapOn:
+    id: "key-C"
+- assertVisible:
+    text: "v1;mode=HOME_IDLE;.*"

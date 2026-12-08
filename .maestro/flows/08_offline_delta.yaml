@@ -1,0 +1,30 @@
+appId: com.digivice.retro
+name: 08_offline_delta
+tags: [regression]
+---
+- launchApp:
+    clearState: true
+    arguments:
+      maestro_fake_now_ms: "1767225600000"
+      maestro_seed: "42"
+      maestro_animations: "off"
+- assertVisible:
+    text: "v1;mode=HOME_IDLE;.*hunger=4;.*poop=0;.*"
+- tapOn:
+    id: "key-A"
+- tapOn:
+    id: "key-A"
+- tapOn:
+    id: "key-B"
+- tapOn:
+    id: "key-B"
+- assertVisible:
+    text: "v1;mode=FEED_ACTION;.*hunger=4;.*"
+- stopApp
+- launchApp:
+    arguments:
+      maestro_fake_now_ms: "1767254400000"
+      maestro_seed: "42"
+      maestro_animations: "off"
+- assertVisible:
+    text: "v1;mode=HOME_IDLE;.*hunger=0;.*poop=4;.*"

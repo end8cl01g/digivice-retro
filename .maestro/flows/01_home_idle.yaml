@@ -1,0 +1,24 @@
+appId: com.digivice.retro
+name: 01_home_idle
+tags: [smoke]
+---
+- launchApp:
+    clearState: true
+    arguments:
+      maestro_fake_now_ms: "1767225600000"
+      maestro_seed: "42"
+      maestro_animations: "off"
+- assertVisible:
+    text: "v1;mode=HOME_IDLE;.*"
+- assertVisible:
+    id: "lcd-state"
+- assertVisible:
+    id: "icon-0"
+- assertVisible:
+    id: "icon-7"
+- assertVisible:
+    id: "key-A"
+- assertVisible:
+    id: "key-B"
+- assertVisible:
+    id: "key-C"

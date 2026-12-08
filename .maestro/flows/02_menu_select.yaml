@@ -1,0 +1,40 @@
+appId: com.digivice.retro
+name: 02_menu_select
+tags: [smoke]
+---
+- launchApp:
+    clearState: true
+    arguments:
+      maestro_fake_now_ms: "1767225600000"
+      maestro_seed: "42"
+      maestro_animations: "off"
+- assertVisible:
+    text: "v1;mode=HOME_IDLE;.*"
+- tapOn:
+    id: "key-A"
+- assertVisible:
+    text: "v1;mode=MENU_SELECT;selected=0;.*"
+- tapOn:
+    id: "key-A"
+- tapOn:
+    id: "key-A"
+- tapOn:
+    id: "key-A"
+- tapOn:
+    id: "key-A"
+- tapOn:
+    id: "key-A"
+- tapOn:
+    id: "key-A"
+- tapOn:
+    id: "key-A"
+- assertVisible:
+    text: "v1;mode=MENU_SELECT;selected=7;.*"
+- tapOn:
+    id: "key-A"
+- assertVisible:
+    text: "v1;mode=MENU_SELECT;selected=0;.*"
+- tapOn:
+    id: "key-C"
+- assertVisible:
+    text: "v1;mode=HOME_IDLE;.*"
