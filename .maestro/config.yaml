@@ -1,2 +1,0 @@
-# Maestro 全域設定（刻意留空）。
-# 每條 flow 自行宣告 appId 與 tags；Maestro 會自動收集 flows/ 內所有 yaml。
