@@ -2,17 +2,12 @@ package com.digivice.retro.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -23,10 +18,15 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.IntOffset
@@ -66,11 +66,11 @@ private val ICON_RES = listOf(
     R.drawable.icon_4, R.drawable.icon_5, R.drawable.icon_6, R.drawable.icon_7,
 )
 private val KEY_CENTERS = listOf(
-    Key.A to floatArrayOf(161f, 1210f),
-    Key.B to floatArrayOf(383f, 1210f),
-    Key.C to floatArrayOf(606f, 1210f),
+    Key.A to floatArrayOf(161f, 1195f),
+    Key.B to floatArrayOf(383f, 1195f),
+    Key.C to floatArrayOf(606f, 1195f),
 )
-private const val KEY_HIT = 132f
+private const val KEY_HIT = 200f
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -252,16 +252,7 @@ private fun KeyHitTarget(
     onPressed: (Key?) -> Unit,
 ) {
     val density = LocalDensity.current
-    val interaction = remember { MutableInteractionSource() }
-    LaunchedEffect(interaction) {
-        interaction.interactions.collect { event ->
-            when (event) {
-                is PressInteraction.Press -> onPressed(key)
-                is PressInteraction.Release -> onPressed(null)
-                is PressInteraction.Cancel -> onPressed(null)
-            }
-        }
-    }
+    val haptics = LocalHapticFeedback.current
     Box(
         modifier = Modifier
             .offset(
@@ -270,12 +261,25 @@ private fun KeyHitTarget(
             )
             .size(with(density) { (KEY_HIT * s).toDp() })
             .testTag("key-${key.name}")
-            .semantics { contentDescription = "key ${key.name}" }
-            .clickable(
-                interactionSource = interaction,
-                indication = null,
-                onClick = { onKey(key) },
-            ),
+            .semantics {
+                contentDescription = "key ${key.name}"
+                onClick(label = "press ${key.name}") {
+                    onKey(key)
+                    true
+                }
+            }
+            .pointerInput(key) {
+                detectTapGestures(
+                    onPress = {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onPressed(key)
+                        // 一按下即出結果，唔使等手指離開
+                        onKey(key)
+                        tryAwaitRelease()
+                        onPressed(null)
+                    },
+                )
+            },
     )
 }
 
