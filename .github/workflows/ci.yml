@@ -79,6 +79,8 @@ jobs:
       contains(github.event.pull_request.labels.*.name, 'e2e')
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      EVENT_NAME: ${{ github.event_name }}
     steps:
       - uses: actions/checkout@v4
 
@@ -109,22 +111,7 @@ jobs:
           profile: pixel_7
           disable-animations: true
           emulator-boot-timeout: 600
-          script: |
-            set -x
-            adb install -r app-debug.apk
-            mkdir -p maestro-out
-            adb shell am start -W -n com.digivice.retro/.MainActivity || true
-            adb exec-out screencap -p > maestro-out/boot.png || true
-            ~/.maestro/bin/maestro hierarchy > maestro-out/hierarchy.txt 2>&1 || true
-            TAGS="--include-tags=smoke"
-            if [ "${{ github.event_name }}" = "schedule" ]; then TAGS="--include-tags=regression"; fi
-            set +e
-            ~/.maestro/bin/maestro test .maestro $TAGS \
-              --format junit --output maestro-out/report.xml \
-              --test-output-dir maestro-out/screens
-            STATUS=$?
-            adb logcat -d > maestro-out/logcat.txt || true
-            exit $STATUS
+          script: bash tools/ci-e2e.sh
 
       - name: Publish JUnit report
         if: always()
