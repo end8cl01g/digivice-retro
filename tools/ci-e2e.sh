@@ -23,7 +23,7 @@ if [ -n "${MAESTRO_TAGS:-}" ]; then
 fi
 
 set +e
-~/.maestro/bin/maestro test .maestro $TAGS \
+~/.maestro/bin/maestro test .maestro/flows $TAGS \
   --format junit --output "$OUT/report.xml" \
   --test-output-dir "$OUT/screens"
 STATUS=$?
