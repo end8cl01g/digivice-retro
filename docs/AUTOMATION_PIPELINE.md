@@ -74,6 +74,12 @@ lcd-state
 > 注意：Robolectric 語意樹 ≈ 但**不等於** UIAutomator 樹。
 > 所以 Phase 3 第一次 CI 必須 dump 真 `maestro hierarchy` 對賬，有出入就返去改契約。
 
+### 3.2 Flow Mirror（已實作）
+
+`FlowMirrorTest` 會讀 `.maestro/flows` 內全部 YAML，用同一個 FSM、同一個 RNG 種子重播
+`tapOn` / `launchApp` / `stopApp`，逐條 `assertVisible` regex 對 `lcd-state` 驗證。
+作用係喺推 CI 之前就捉到「flow 寫錯 tap 次數／期望值順序」，唔需要 emulator。
+
 ---
 
 ## 4. 測試契約（實作時逐項照抄）

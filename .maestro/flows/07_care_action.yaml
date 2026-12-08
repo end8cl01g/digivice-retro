@@ -10,7 +10,7 @@ tags: [regression]
       maestro_animations: "off"
       maestro_initial_state: "sick:1,poop:8"
 - assertVisible:
-    text: "v1;mode=HOME_IDLE;.*sick=1;.*poop=8;.*"
+    text: "v1;mode=HOME_IDLE;.*poop=8;sick=1;.*"
 - tapOn:
     id: "key-A"
 - tapOn:
