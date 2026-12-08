@@ -15,6 +15,30 @@ Kotlin + Jetpack Compose，所有圖像由 6 張參考圖 1:1 裁切，唔重繪
 | L3 | Maestro 9 條 flow + FlowMirror 重播測試 | ✅ CI 實跑：smoke 3/3、regression 6/6 |
 | CI | GitHub Actions：JVM job + e2e job | ✅ 已實跑全綠（aosp_atd, API 35） |
 
+## 安裝（手機）
+
+最新版本：<https://github.com/end8cl01g/digivice-retro/releases/latest>
+
+- **`digivice-retro-0.1.0-signed.apk`** — 建議用呢個（v2 簽名，可直接安裝）
+- `digivice-retro-0.1.0-debug.apk` — debug 簽名，含 Maestro 測試鉤
+
+> 如果之前裝過同一個 package 但唔同簽名嘅版本，Android 會拒絕安裝（`簽名不一致`），
+> 要先解除安裝舊版。更新時請保留 `keystore/digivice-release.jks`（唔會入 git）。
+
+### 簽名設定
+
+`local.properties`（已 gitignore）：
+
+```properties
+keystore.file=keystore/digivice-release.jks
+keystore.password=...
+keystore.alias=digivice
+keystore.keyPassword=...
+```
+
+有呢四行 → `./gradlew assembleRelease` 產出已簽名 `app-release.apk`；
+冇 → 產出 `app-release-unsigned.apk`（CI 預設，仍然會跑 release guard）。
+
 ## 指令
 
 ```bash

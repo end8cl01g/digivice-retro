@@ -19,3 +19,7 @@ captures/
 # Maestro / CI scratch
 maestro-out/
 *.log
+
+# signing / local build outputs
+keystore/
+dist/
