@@ -1,5 +1,7 @@
 # 暴龍機（Digivice Retro）
 
+[![ci](https://github.com/end8cl01g/digivice-retro/actions/workflows/ci.yml/badge.svg)](https://github.com/end8cl01g/digivice-retro/actions/workflows/ci.yml)
+
 復古怪獸對打機風格嘅 Android 電子寵物 App。
 Kotlin + Jetpack Compose，所有圖像由 6 張參考圖 1:1 裁切，唔重繪。
 
@@ -10,8 +12,8 @@ Kotlin + Jetpack Compose，所有圖像由 6 張參考圖 1:1 裁切，唔重繪
 | L0 | FSM、數值上下限、離線時間差、測試鉤單元測試 | ✅ 23 tests |
 | L1 | Robolectric + Compose 語意契約測試（`icon-0..7`、`key-A/B/C`、`lcd-state`） | ✅ 11 tests |
 | L2 | Roborazzi 像素 golden（9 張，含 pressed） | ✅ 錄製 + verify |
-| L3 | Maestro 9 條 flow + FlowMirror 重播測試 | ✅ flow 已對齊 engine，等 CI emulator |
-| CI | GitHub Actions：JVM job + e2e job | ✅ 已寫，未在 GitHub 跑過 |
+| L3 | Maestro 9 條 flow + FlowMirror 重播測試 | ✅ CI 實跑：smoke 3/3、regression 6/6 |
+| CI | GitHub Actions：JVM job + e2e job | ✅ 已實跑全綠（aosp_atd, API 35） |
 
 ## 指令
 

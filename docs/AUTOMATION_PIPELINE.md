@@ -350,7 +350,7 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
-          target: default
+          target: aosp_atd
           arch: x86_64
           profile: pixel_7
           disable-animations: true
@@ -452,6 +452,7 @@ jobs:
 | 15 | 攞 JPG 做 golden | JPEG 噪聲 | 由實作 capture PNG | — |
 | 16 | 假設 KVM 永遠存在 | 官方明講 nested virt **未支援**，image rollout 可令 `/dev/kvm` 消失 → 靜默跌落 TCG，15 分鐘後 timeout | udev rule + `test -w /dev/kvm` fail-fast | e2e 失敗原因分佈 |
 | 17 | 忽略 14 GB SSD 上限 | system image + AVD + Gradle cache 會逼爆磁碟，錯誤訊息通常誤導 | `df -h /` 診斷；必要時清 cache，唔亂刪預裝工具 | 磁碟剩餘量 |
+| 18 | 用 `target: default` 冷開機 | Launcher（Quickstep）ANR dialog 會蓋住 accessibility tree，Maestro 全部 selector 都搵唔到 | 改用 `aosp_atd`；另加 `hide_error_dialogs=1` 同 dismiss 舊 dialog | e2e 失敗原因 |
 
 **健康指標（每兩週檢一次）**
 - Flake 率 = 無改 code 而紅 / 總跑次數，目標 **< 2%**。
@@ -501,7 +502,7 @@ jobs:
 | 3 | Maestro 迭代 = `workflow_dispatch` + artifact，失敗可開 tmate | 冇本機 emulator 之下唯一可行迴路 |
 | 4 | 圖 6 語義：B=執行、C=返回；圖中 A/B 變暗只當「停用」示意 | 跟 `AGENTS.md` §3.2 |
 | 5 | Roborazzi 0 容差 + 鎖死環境（JDK 21、sdk 35、固定 qualifiers） | 像素藝術唔容許模糊差異 |
-| 6 | CI emulator：api 35、`pixel_7`、`target: default`、`x86_64` | 穩定、boot 快、唔需要 Play services |
+| 6 | CI emulator：api 35、`pixel_7`、**`target: aosp_atd`**、`x86_64` | ATD 冇 launcher，避免冷開機 Quickstep ANR 蓋住 accessibility tree |
 | 7 | Repo 公開 | Actions 免費；remote 由使用者提供，agent 唔會 push |
 | 8 | 本機只跑 JVM 層，Android 真機行為只在 CI 驗 | 使用者明確排除本機 emulator |
 | 9 | KVM 用官方 udev rule + `test -w /dev/kvm` fail-fast；`chmod 777` 只做後備 | KVM 屬未官方支援且權限會被重置，fail-fast 避免靜默跌落 TCG |
@@ -528,6 +529,24 @@ jobs:
 | https://docs.github.com/en/actions/reference/runners/github-hosted-runners | 2026 | 公開 4 vCPU/16 GB、私人 2 vCPU/8 GB、14 GB SSD |
 | https://github.com/actions/runner-images/issues/8670 | 2024 | composite action 改嘅 `/dev/kvm` 權限會被 reset |
 | https://github.com/actions/runner-images/issues/14482 | 2026-07 | 標準 runner 上 KVM 仍有實測可用 |
+
+---
+
+## 10.1 實際驗證記錄（2026-12-08）
+
+| 項目 | 結果 |
+|---|---|
+| CI run（smoke） | https://github.com/end8cl01g/digivice-retro/actions/runs/48007678282 ✅ |
+| CI run（regression） | https://github.com/end8cl01g/digivice-retro/actions/runs/48008300856 ✅ |
+| jvm job | 44 tests + 9 goldens + release guard，全綠 |
+| Maestro smoke | 3/3 flows passed |
+| Maestro regression | 6/6 flows passed（含 08 離線 8 小時、09 持久化） |
+| 真機 hierarchy | `key-A`、`lcd-state`、`icon-0` 全部以 resource-id 出現 |
+
+實作期間修正咗三個真實問題：
+1. `android-emulator-runner` 逐行執行 script → 變數唔跨行，改為 `tools/ci-e2e.sh`。
+2. `testTagsAsResourceId` 貼錯喺 Canvas（sibling）→ 移到 screen root。
+3. `config.yaml` 只有註解會被 Maestro 判為格式錯誤 → 刪除。
 
 ---
 
