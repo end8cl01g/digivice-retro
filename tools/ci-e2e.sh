@@ -10,6 +10,12 @@ OUT="maestro-out"
 mkdir -p "$OUT"
 
 adb install -r app-debug.apk || exit 1
+# 冷開機時 Launcher 有時會 ANR，個 dialog 會蓋住 accessibility tree
+adb shell settings put global hide_error_dialogs 1
+adb shell settings put global window_animation_scale 0
+adb shell settings put global transition_animation_scale 0
+adb shell settings put global animator_duration_scale 0
+adb shell am force-stop "$APP_ID" || true
 adb shell am start -W -n "$APP_ID/.MainActivity" || true
 adb exec-out screencap -p > "$OUT/boot.png" || true
 ~/.maestro/bin/maestro hierarchy > "$OUT/hierarchy.txt" 2>&1 || true
